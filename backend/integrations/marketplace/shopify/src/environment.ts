@@ -2,7 +2,7 @@ import { ConnectorError, FetchTransport, type ConnectorContext, type HttpTranspo
 
 export const API_VERSION = '2024-10';
 /** the OAuth scopes the platform asks for (the seller sees them on Shopify's consent screen) */
-export const SCOPES = ['read_products', 'write_products', 'read_inventory', 'write_inventory', 'read_orders', 'write_orders', 'read_fulfillments', 'write_fulfillments', 'read_locations'];
+export const SCOPES = ['read_products', 'write_products', 'read_inventory', 'write_inventory', 'read_orders', 'write_orders', 'read_fulfillments', 'write_fulfillments', 'read_merchant_managed_fulfillment_orders', 'write_merchant_managed_fulfillment_orders', 'read_locations'];
 
 /** platform-level Shopify app (SHOPIFY_CLIENT_ID / _SECRET) for the redirect flow. Sandbox needs none. */
 export interface ShopifyAppCredentials { clientId: string; clientSecret: string }
