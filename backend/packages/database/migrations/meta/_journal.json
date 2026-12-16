@@ -204,6 +204,13 @@
       "when": 1793100100000,
       "tag": "0028_default_categories_backfill",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1793100200000,
+      "tag": "0029_woocommerce_connector",
+      "breakpoints": true
     }
   ]
 }

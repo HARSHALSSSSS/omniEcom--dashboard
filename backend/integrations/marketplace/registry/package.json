@@ -16,6 +16,7 @@
     "@oms/connector-myntra": "workspace:*",
     "@oms/connector-snapdeal": "workspace:*",
     "@oms/connector-shopify": "workspace:*",
+    "@oms/connector-woocommerce": "workspace:*",
     "@oms/connector-meesho": "workspace:*",
     "@oms/connector-mock": "workspace:*"
   }

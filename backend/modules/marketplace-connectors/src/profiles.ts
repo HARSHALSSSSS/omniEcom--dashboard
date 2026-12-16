@@ -75,6 +75,15 @@ const PROFILES: Record<string, ConnectorProfile & { partnerGated?: boolean; fiel
       field('accessToken', 'Admin API access token', { secret: true, help: 'From a custom app in the store admin (starts with shpat_)' }),
     ],
   },
+  woocommerce: {
+    category: 'storefront', logoKey: 'woocommerce', supportedRegions: ['IN', 'GLOBAL'],
+    description: 'WooCommerce (WordPress) online store: products and variations, stock, prices, orders and shipping updates with webhooks.',
+    fields: [
+      field('siteUrl', 'Store address', { help: 'The https address of the store, e.g. https://yourstore.com' }),
+      field('consumerKey', 'Consumer key', { pattern: '^ck_', help: 'WooCommerce > Settings > Advanced > REST API > Add key, with Read/Write permission (starts with ck_)' }),
+      field('consumerSecret', 'Consumer secret', { secret: true, pattern: '^cs_', help: 'Shown once when the key is created (starts with cs_)' }),
+    ],
+  },
   meesho: {
     category: 'marketplace', logoKey: 'meesho', supportedRegions: ['IN'], partnerGated: true,
     description: 'Meesho supplier panel: catalogue, inventory and prices, polled orders and returns. Access needs supplier approval from Meesho.',

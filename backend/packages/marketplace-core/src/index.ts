@@ -20,7 +20,7 @@ export * from './simulation';
  */
 
 /** `mock` is the built-in sandbox adapter used for development/testing without marketplace approval. */
-export const MARKETPLACES = ['amazon_in', 'flipkart', 'myntra', 'snapdeal', 'shopify', 'meesho', 'mock'] as const;
+export const MARKETPLACES = ['amazon_in', 'flipkart', 'myntra', 'snapdeal', 'shopify', 'woocommerce', 'meesho', 'mock'] as const;
 export type MarketplaceCode = (typeof MARKETPLACES)[number];
 
 export type ImplementationStatus = 'planned' | 'beta' | 'ga';

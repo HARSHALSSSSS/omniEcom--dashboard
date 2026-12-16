@@ -17,7 +17,7 @@ export const delta = (cur: number | null, prev: number | null): Delta => ({
 export const adComponent = (s: SpendTotals): Component => (s.rows > 0 ? comp(s.totalMinor, 'actual', 1) : comp(null, 'missing', 0));
 const channelAd = (s: SpendTotals, marketplace: string): Component => (s.rows > 0 ? comp(s.byMarketplace.get(marketplace) ?? 0, 'actual', 1) : comp(null, 'missing', 0));
 
-const CHANNEL_LABELS: Record<string, string> = { amazon_in: 'Amazon', flipkart: 'Flipkart', myntra: 'Myntra', snapdeal: 'Snapdeal', shopify: 'Shopify', meesho: 'Meesho', mock: 'Sandbox' };
+const CHANNEL_LABELS: Record<string, string> = { amazon_in: 'Amazon', flipkart: 'Flipkart', myntra: 'Myntra', snapdeal: 'Snapdeal', shopify: 'Shopify', woocommerce: 'WooCommerce', meesho: 'Meesho', mock: 'Sandbox' };
 export const channelLabel = (code: string): string => CHANNEL_LABELS[code] ?? code;
 
 const worst = (...b: Basis[]): Basis => (b.includes('missing') ? 'missing' : b.includes('estimated') ? 'estimated' : 'actual');

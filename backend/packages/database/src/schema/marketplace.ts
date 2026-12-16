@@ -4,7 +4,7 @@ import { inList, minor, pk, tenantId, timestamps, tz, version } from './_helpers
 import { vendors } from './identity';
 import { productVariants } from './catalog';
 
-export const MARKETPLACE_CODES = ['amazon_in', 'flipkart', 'myntra', 'snapdeal', 'shopify', 'meesho', 'mock'] as const;
+export const MARKETPLACE_CODES = ['amazon_in', 'flipkart', 'myntra', 'snapdeal', 'shopify', 'woocommerce', 'meesho', 'mock'] as const;
 export const CONNECTION_STATUSES = ['unknown', 'connected', 'degraded', 'disconnected', 'error'] as const;
 export const ACCOUNT_MODES = ['live', 'sandbox'] as const;
 export const ACCOUNT_STATUSES = ['pending_authorization', 'active', 'paused', 'error', 'revoked'] as const;

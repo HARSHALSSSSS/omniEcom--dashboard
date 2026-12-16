@@ -44,6 +44,9 @@ importers:
       '@oms/connector-snapdeal':
         specifier: workspace:*
         version: link:integrations/marketplace/snapdeal
+      '@oms/connector-woocommerce':
+        specifier: workspace:*
+        version: link:integrations/marketplace/woocommerce
       '@oms/connectors':
         specifier: workspace:*
         version: link:integrations/marketplace/registry
@@ -508,6 +511,9 @@ importers:
       '@oms/connector-snapdeal':
         specifier: workspace:*
         version: link:../snapdeal
+      '@oms/connector-woocommerce':
+        specifier: workspace:*
+        version: link:../woocommerce
       '@oms/marketplace-core':
         specifier: workspace:*
         version: link:../../../packages/marketplace-core
@@ -522,6 +528,15 @@ importers:
         version: link:../../../packages/shared
 
   integrations/marketplace/snapdeal:
+    dependencies:
+      '@oms/marketplace-core':
+        specifier: workspace:*
+        version: link:../../../packages/marketplace-core
+      '@oms/shared':
+        specifier: workspace:*
+        version: link:../../../packages/shared
+
+  integrations/marketplace/woocommerce:
     dependencies:
       '@oms/marketplace-core':
         specifier: workspace:*

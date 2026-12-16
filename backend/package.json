@@ -71,6 +71,7 @@
     "@oms/connector-mock": "workspace:*",
     "@oms/connector-meesho": "workspace:*",
     "@oms/connector-shopify": "workspace:*",
+    "@oms/connector-woocommerce": "workspace:*",
     "@oms/mod-sync": "workspace:*",
     "@oms/mod-warehouses": "workspace:*",
     "@oms/mod-inventory": "workspace:*",

@@ -21,7 +21,7 @@ export function dayIn(tz: string, at = new Date()): string {
 }
 
 /** marketplace code -> display name (the channel catalogue of onboarding; unknown codes are title-cased) */
-const NAMES: Record<string, string> = { amazon_in: 'Amazon', flipkart: 'Flipkart', myntra: 'Myntra', snapdeal: 'Snapdeal', meesho: 'Meesho', shopify: 'Shopify', mock: 'Sandbox marketplace' };
+const NAMES: Record<string, string> = { amazon_in: 'Amazon', flipkart: 'Flipkart', myntra: 'Myntra', snapdeal: 'Snapdeal', meesho: 'Meesho', shopify: 'Shopify', woocommerce: 'WooCommerce', mock: 'Sandbox marketplace' };
 export const marketplaceName = (code: string): string => NAMES[code] ?? code.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 /** the signed-in principal's user id (workspace data that belongs to a person needs a user, not an API key) */

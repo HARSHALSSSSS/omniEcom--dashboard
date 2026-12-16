@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildTestApp, clientFor, mockControl, type Actor, type TestApp } from '@oms/testing';
-import { shopifyControl } from '@oms/connectors';
+import { shopifyControl, wooControl } from '@oms/connectors';
 
 /**
  * Marketplace Hub: directory, account cards, detail, network health, one-call sync and the guided connect, over the real HTTP stack,
@@ -30,6 +30,7 @@ beforeEach(async () => {
   mockControl.reset();
   mockControl.configure({ seedOrders: false });
   shopifyControl.reset();
+  wooControl.reset();
   admin = await c.registerVendor({ businessName: 'Hub Co' });
   viewer = await c.addMember(admin, 'vendor_viewer');
   staff = await c.addMember(admin, 'vendor_staff');
@@ -51,7 +52,7 @@ describe('GET /marketplaces: additive connector facts', () => {
   it('describes the setup form of every connector; ratings, reviews and prices are null (nothing invented)', async () => {
     const r = await c.get('/api/v1/marketplaces', admin);
     const by = Object.fromEntries(r.body.data.map((m: any) => [m.code, m]));
-    expect(Object.keys(by).sort()).toEqual(['amazon_in', 'flipkart', 'meesho', 'mock', 'myntra', 'shopify', 'snapdeal']);
+    expect(Object.keys(by).sort()).toEqual(['amazon_in', 'flipkart', 'meesho', 'mock', 'myntra', 'shopify', 'snapdeal', 'woocommerce']);
     for (const m of Object.values<any>(by)) {
       expect(m).toMatchObject({ rating: null, reviewsCount: null, pricing: null });
       expect(m.logoKey).toEqual(expect.any(String));
@@ -76,7 +77,7 @@ describe('directory', () => {
   it('lists every connector as available for a seller with no accounts, with the setup form', async () => {
     const r = await c.get(`${HUB}/directory`, other);
     expect(r.status).toBe(200);
-    expect(r.body.data.summary).toEqual({ total: 7, connected: 0, needsAttention: 0, available: 7, unavailable: 0 });
+    expect(r.body.data.summary).toEqual({ total: 8, connected: 0, needsAttention: 0, available: 8, unavailable: 0 });
     const by = Object.fromEntries(r.body.data.items.map((i: any) => [i.id, i]));
     expect(by.shopify).toMatchObject({ name: 'Shopify', category: 'storefront', status: 'available', accountCount: 0, partnerGated: false, rating: null, pricing: null });
     expect(by.meesho).toMatchObject({ partnerGated: true, status: 'available' });
@@ -101,8 +102,8 @@ describe('directory', () => {
     expect(by.myntra).toMatchObject({ status: 'connected', accountCount: 1 });
     expect(by.flipkart).toMatchObject({ status: 'needs_attention', accountCount: 1, statusReason: expect.stringContaining('not been authorized') });
     expect(by.snapdeal).toMatchObject({ status: 'available', accountCount: 0 });
-    expect(r.body.data.summary).toMatchObject({ connected: 2, needsAttention: 1, available: 4 });
-    expect((await c.get(`${HUB}/directory?category=storefront`, admin)).body.data.items.map((i: any) => i.id)).toEqual(['shopify']);
+    expect(r.body.data.summary).toMatchObject({ connected: 2, needsAttention: 1, available: 5 });
+    expect((await c.get(`${HUB}/directory?category=storefront`, admin)).body.data.items.map((i: any) => i.id).sort()).toEqual(['shopify', 'woocommerce']);
     expect((await c.get(`${HUB}/directory?q=supplier`, admin)).body.data.items.map((i: any) => i.id)).toEqual(['meesho']);
     // a second business does not see these accounts
     expect((await c.get(`${HUB}/directory`, other)).body.data.items.find((i: any) => i.id === 'mock').accountCount).toBe(0);
@@ -427,6 +428,28 @@ describe('guided connect', () => {
     expect(JSON.stringify(acct)).not.toContain('shpat_sandbox');
     await t.pump();
     expect((await c.get(`${HUB}/accounts/${acct.id}/sync-status`, admin)).body.data.latest.every((j: any) => j.status === 'succeeded')).toBe(true);
+  });
+
+  it('connects WooCommerce with a REST API key: the store address is the account id, the secret is never returned, the first sync succeeds', async () => {
+    const id = seller('woo').toLowerCase();
+    const r = await connect({ marketplace: 'woocommerce', displayName: 'My WP shop', credentials: { siteUrl: `https://${id}.wc-sandbox.example`, consumerKey: `ck_sandbox_${id}`, consumerSecret: `cs_sandbox_${id}` } });
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(r.body.data).toMatchObject({ status: 'connected', ok: true, account: { marketplace: 'woocommerce', accountIdentifier: `${id}.wc-sandbox.example`, mode: 'sandbox', connectorName: 'WooCommerce', category: 'storefront', authType: 'basic' } });
+    const acct = (await c.get(`/api/v1/marketplace-accounts/${r.body.data.account.id}`, admin)).body.data;
+    expect(JSON.stringify(acct)).not.toContain('cs_sandbox');
+    expect(JSON.stringify(acct)).not.toContain('ck_sandbox');
+    await t.pump();
+    expect((await c.get(`${HUB}/accounts/${acct.id}/sync-status`, admin)).body.data.latest.every((j: any) => j.status === 'succeeded')).toBe(true);
+  });
+
+  it('refuses a WooCommerce secret that does not match the key, and a plain-http or internal store address, removing the half-made account', async () => {
+    const id = seller('woo2').toLowerCase();
+    const wrong = await connect({ marketplace: 'woocommerce', displayName: 'Wrong secret', credentials: { siteUrl: `https://${id}.wc-sandbox.example`, consumerKey: `ck_sandbox_${id}`, consumerSecret: 'cs_sandbox_other' }, syncOptions: { runFirstSync: false } });
+    expect(wrong.body.data).toMatchObject({ status: 'failed', cleanedUp: true, account: null, error: { code: 'INVALID_CREDENTIALS' } });
+    for (const siteUrl of ['http://shop.example.com', 'https://10.0.0.5', 'https://localhost']) {
+      const r = await connect({ marketplace: 'woocommerce', displayName: 'Bad address', credentials: { siteUrl, consumerKey: 'ck_a', consumerSecret: 'cs_a' }, syncOptions: { runFirstSync: false } });
+      expect(r.body.data, siteUrl).toMatchObject({ status: 'failed', cleanedUp: true, account: null });
+    }
   });
 
   it('refuses a Shopify token that does not belong to the shop and removes the half-made account', async () => {
