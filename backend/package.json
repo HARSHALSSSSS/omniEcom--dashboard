@@ -72,6 +72,7 @@
     "@oms/connector-meesho": "workspace:*",
     "@oms/connector-shopify": "workspace:*",
     "@oms/connector-woocommerce": "workspace:*",
+    "@oms/connector-magento": "workspace:*",
     "@oms/mod-sync": "workspace:*",
     "@oms/mod-warehouses": "workspace:*",
     "@oms/mod-inventory": "workspace:*",

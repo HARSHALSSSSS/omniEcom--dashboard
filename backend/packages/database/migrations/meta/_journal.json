@@ -211,6 +211,13 @@
       "when": 1793100200000,
       "tag": "0029_woocommerce_connector",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1793200200000,
+      "tag": "0030_magento_connector",
+      "breakpoints": true
     }
   ]
 }

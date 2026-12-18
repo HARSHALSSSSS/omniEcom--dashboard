@@ -29,6 +29,9 @@ importers:
       '@oms/connector-flipkart':
         specifier: workspace:*
         version: link:integrations/marketplace/flipkart
+      '@oms/connector-magento':
+        specifier: workspace:*
+        version: link:integrations/marketplace/magento
       '@oms/connector-meesho':
         specifier: workspace:*
         version: link:integrations/marketplace/meesho
@@ -461,6 +464,15 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/shared
 
+  integrations/marketplace/magento:
+    dependencies:
+      '@oms/marketplace-core':
+        specifier: workspace:*
+        version: link:../../../packages/marketplace-core
+      '@oms/shared':
+        specifier: workspace:*
+        version: link:../../../packages/shared
+
   integrations/marketplace/meesho:
     dependencies:
       '@oms/marketplace-core':
@@ -496,6 +508,9 @@ importers:
       '@oms/connector-flipkart':
         specifier: workspace:*
         version: link:../flipkart
+      '@oms/connector-magento':
+        specifier: workspace:*
+        version: link:../magento
       '@oms/connector-meesho':
         specifier: workspace:*
         version: link:../meesho

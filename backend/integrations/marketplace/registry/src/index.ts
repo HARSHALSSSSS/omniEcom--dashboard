@@ -5,6 +5,7 @@ import { createMyntraConnector } from '@oms/connector-myntra';
 import { createSnapdealConnector } from '@oms/connector-snapdeal';
 import { createShopifyConnector, type ShopifyOptions } from '@oms/connector-shopify';
 import { createWooCommerceConnector } from '@oms/connector-woocommerce';
+import { createMagentoConnector } from '@oms/connector-magento';
 import { createMeeshoConnector } from '@oms/connector-meesho';
 import { createMockConnector } from '@oms/connector-mock';
 
@@ -15,6 +16,7 @@ export { myntraControl } from '@oms/connector-myntra';
 export { snapdealControl } from '@oms/connector-snapdeal';
 export { shopifyControl } from '@oms/connector-shopify';
 export { wooControl } from '@oms/connector-woocommerce';
+export { magentoControl } from '@oms/connector-magento';
 export { meeshoControl } from '@oms/connector-meesho';
 
 export interface RegistryOptions {
@@ -41,6 +43,7 @@ export function createConnectorRegistry(opts: RegistryOptions = {}): ConnectorRe
     .register(createSnapdealConnector())
     .register(createShopifyConnector({ app: opts.shopify }))
     .register(createWooCommerceConnector())
+    .register(createMagentoConnector())
     .register(createMeeshoConnector());
   if (opts.mock ?? true) registry.register(createMockConnector());
   return registry;

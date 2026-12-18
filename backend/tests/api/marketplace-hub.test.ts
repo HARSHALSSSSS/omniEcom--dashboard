@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildTestApp, clientFor, mockControl, type Actor, type TestApp } from '@oms/testing';
-import { shopifyControl, wooControl } from '@oms/connectors';
+import { magentoControl, shopifyControl, wooControl } from '@oms/connectors';
 
 /**
  * Marketplace Hub: directory, account cards, detail, network health, one-call sync and the guided connect, over the real HTTP stack,
@@ -31,6 +31,7 @@ beforeEach(async () => {
   mockControl.configure({ seedOrders: false });
   shopifyControl.reset();
   wooControl.reset();
+  magentoControl.reset();
   admin = await c.registerVendor({ businessName: 'Hub Co' });
   viewer = await c.addMember(admin, 'vendor_viewer');
   staff = await c.addMember(admin, 'vendor_staff');
@@ -52,7 +53,7 @@ describe('GET /marketplaces: additive connector facts', () => {
   it('describes the setup form of every connector; ratings, reviews and prices are null (nothing invented)', async () => {
     const r = await c.get('/api/v1/marketplaces', admin);
     const by = Object.fromEntries(r.body.data.map((m: any) => [m.code, m]));
-    expect(Object.keys(by).sort()).toEqual(['amazon_in', 'flipkart', 'meesho', 'mock', 'myntra', 'shopify', 'snapdeal', 'woocommerce']);
+    expect(Object.keys(by).sort()).toEqual(['amazon_in', 'flipkart', 'magento', 'meesho', 'mock', 'myntra', 'shopify', 'snapdeal', 'woocommerce']);
     for (const m of Object.values<any>(by)) {
       expect(m).toMatchObject({ rating: null, reviewsCount: null, pricing: null });
       expect(m.logoKey).toEqual(expect.any(String));
@@ -77,7 +78,7 @@ describe('directory', () => {
   it('lists every connector as available for a seller with no accounts, with the setup form', async () => {
     const r = await c.get(`${HUB}/directory`, other);
     expect(r.status).toBe(200);
-    expect(r.body.data.summary).toEqual({ total: 8, connected: 0, needsAttention: 0, available: 8, unavailable: 0 });
+    expect(r.body.data.summary).toEqual({ total: 9, connected: 0, needsAttention: 0, available: 9, unavailable: 0 });
     const by = Object.fromEntries(r.body.data.items.map((i: any) => [i.id, i]));
     expect(by.shopify).toMatchObject({ name: 'Shopify', category: 'storefront', status: 'available', accountCount: 0, partnerGated: false, rating: null, pricing: null });
     expect(by.meesho).toMatchObject({ partnerGated: true, status: 'available' });
@@ -102,8 +103,8 @@ describe('directory', () => {
     expect(by.myntra).toMatchObject({ status: 'connected', accountCount: 1 });
     expect(by.flipkart).toMatchObject({ status: 'needs_attention', accountCount: 1, statusReason: expect.stringContaining('not been authorized') });
     expect(by.snapdeal).toMatchObject({ status: 'available', accountCount: 0 });
-    expect(r.body.data.summary).toMatchObject({ connected: 2, needsAttention: 1, available: 5 });
-    expect((await c.get(`${HUB}/directory?category=storefront`, admin)).body.data.items.map((i: any) => i.id).sort()).toEqual(['shopify', 'woocommerce']);
+    expect(r.body.data.summary).toMatchObject({ connected: 2, needsAttention: 1, available: 6 });
+    expect((await c.get(`${HUB}/directory?category=storefront`, admin)).body.data.items.map((i: any) => i.id).sort()).toEqual(['magento', 'shopify', 'woocommerce']);
     expect((await c.get(`${HUB}/directory?q=supplier`, admin)).body.data.items.map((i: any) => i.id)).toEqual(['meesho']);
     // a second business does not see these accounts
     expect((await c.get(`${HUB}/directory`, other)).body.data.items.find((i: any) => i.id === 'mock').accountCount).toBe(0);
@@ -448,6 +449,29 @@ describe('guided connect', () => {
     expect(wrong.body.data).toMatchObject({ status: 'failed', cleanedUp: true, account: null, error: { code: 'INVALID_CREDENTIALS' } });
     for (const siteUrl of ['http://shop.example.com', 'https://10.0.0.5', 'https://localhost']) {
       const r = await connect({ marketplace: 'woocommerce', displayName: 'Bad address', credentials: { siteUrl, consumerKey: 'ck_a', consumerSecret: 'cs_a' }, syncOptions: { runFirstSync: false } });
+      expect(r.body.data, siteUrl).toMatchObject({ status: 'failed', cleanedUp: true, account: null });
+    }
+  });
+
+  it('connects Magento with an integration token: the store address is the account id, the token is never returned, the first sync succeeds', async () => {
+    const id = seller('mage').toLowerCase();
+    const r = await connect({ marketplace: 'magento', displayName: 'My Magento store', credentials: { siteUrl: `https://${id}.mg-sandbox.example`, accessToken: `mg_sandbox_${id}` } });
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(r.body.data).toMatchObject({ status: 'connected', ok: true, account: { marketplace: 'magento', accountIdentifier: `${id}.mg-sandbox.example`, mode: 'sandbox', connectorName: 'Magento', category: 'storefront' } });
+    const acct = (await c.get(`/api/v1/marketplace-accounts/${r.body.data.account.id}`, admin)).body.data;
+    expect(JSON.stringify(acct)).not.toContain('mg_sandbox_');
+    await t.pump();
+    expect((await c.get(`${HUB}/accounts/${acct.id}/sync-status`, admin)).body.data.latest.every((j: any) => j.status === 'succeeded')).toBe(true);
+  });
+
+  it('refuses a Magento token of another store, a token without order access, and a plain-http or internal store address, removing the half-made account', async () => {
+    const id = seller('mage2').toLowerCase();
+    const wrong = await connect({ marketplace: 'magento', displayName: 'Wrong token', credentials: { siteUrl: `https://${id}.mg-sandbox.example`, accessToken: 'mg_wrong_token_value' }, syncOptions: { runFirstSync: false } });
+    expect(wrong.body.data).toMatchObject({ status: 'failed', cleanedUp: true, account: null, error: { code: 'INVALID_CREDENTIALS' } });
+    const noOrders = await connect({ marketplace: 'magento', displayName: 'No orders', credentials: { siteUrl: `https://${id}.mg-sandbox.example`, accessToken: `mg_noorders_${id}` }, syncOptions: { runFirstSync: false } });
+    expect(noOrders.body.data).toMatchObject({ status: 'failed', cleanedUp: true, account: null });
+    for (const siteUrl of ['http://shop.example.com', 'https://10.0.0.5', 'https://localhost']) {
+      const r = await connect({ marketplace: 'magento', displayName: 'Bad address', credentials: { siteUrl, accessToken: 'mg_sandbox_abcdef' }, syncOptions: { runFirstSync: false } });
       expect(r.body.data, siteUrl).toMatchObject({ status: 'failed', cleanedUp: true, account: null });
     }
   });

@@ -45,6 +45,7 @@ export const CHANNELS: ChannelDef[] = [
   { code: 'meesho', name: 'Meesho', kind: 'marketplace', description: 'Catalog, orders and inventory', connector: 'meesho' },
   { code: 'shopify', name: 'Shopify', kind: 'online_store', description: 'Products, orders, customers and inventory', connector: 'shopify' },
   { code: 'woocommerce', name: 'WooCommerce', kind: 'online_store', description: 'Products, orders and inventory from your WordPress shop', connector: 'woocommerce' },
+  { code: 'magento', name: 'Magento', kind: 'online_store', description: 'Products, orders and inventory from your Magento / Adobe Commerce store', connector: 'magento' },
   { code: 'snapdeal', name: 'Snapdeal', kind: 'marketplace', description: 'Products, orders and inventory', connector: 'snapdeal' },
   { code: 'social_commerce', name: 'Social Commerce', kind: 'social', description: 'Catalog and orders from social channels', connector: null },
 ];

@@ -158,9 +158,9 @@ describe('inventory + pricing', () => {
     const sku = simple()[0]!;
     const p = control.listing(seller, sku)!;
     p.mrpMinor = 99900; p.priceMinor = 79900;
-    await connector.pushPrices!(ctx, [{ externalSku: sku, priceMinor: 59900 }]);
+    await connector.pushPrices!(ctx, [{ externalSku: sku, priceMinor: 59900, currency: 'INR' }]);
     expect(control.listing(seller, sku)).toMatchObject({ priceMinor: 59900, mrpMinor: 99900 });
-    await connector.pushPrices!(ctx, [{ externalSku: sku, priceMinor: 120000 }]);
+    await connector.pushPrices!(ctx, [{ externalSku: sku, priceMinor: 120000, currency: 'INR' }]);
     expect(control.listing(seller, sku)).toMatchObject({ priceMinor: 120000, mrpMinor: undefined });
   });
   it('a read-only API key is a PERMANENT per-item failure (scope_missing), not an account-wide auth error', async () => {

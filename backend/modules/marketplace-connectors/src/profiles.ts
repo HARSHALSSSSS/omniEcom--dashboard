@@ -75,6 +75,14 @@ const PROFILES: Record<string, ConnectorProfile & { partnerGated?: boolean; fiel
       field('accessToken', 'Admin API access token', { secret: true, help: 'From a custom app in the store admin (starts with shpat_)' }),
     ],
   },
+  magento: {
+    category: 'storefront', logoKey: 'magento', supportedRegions: ['IN', 'GLOBAL'],
+    description: 'Magento 2 / Adobe Commerce store: products, stock, prices, orders and shipments, read through the REST API with an integration access token.',
+    fields: [
+      field('siteUrl', 'Store address', { help: 'The https address of the store, e.g. https://yourstore.com' }),
+      field('accessToken', 'Integration access token', { secret: true, help: 'Admin > System > Extensions > Integrations > Add New Integration: give it Catalog, Inventory and Sales (Orders, Shipments) access, Save, Activate, then copy the Access Token. Also enable Stores > Configuration > Services > OAuth > "Allow OAuth Access Tokens to be used as standalone Bearer tokens".' }),
+    ],
+  },
   woocommerce: {
     category: 'storefront', logoKey: 'woocommerce', supportedRegions: ['IN', 'GLOBAL'],
     description: 'WooCommerce (WordPress) online store: products and variations, stock, prices, orders and shipping updates with webhooks.',
